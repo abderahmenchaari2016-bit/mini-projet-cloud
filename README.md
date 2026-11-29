@@ -10,6 +10,10 @@ Ce dépôt conserve une petite API Flask autonome pour la partie 3 du sujet et a
 - Déroulé de soutenance de six minutes : [script](docs/demo-script.md).
 - CI GitHub Actions : construit les images et teste le parcours catalogue, commande et notification sur chaque push et pull request.
 
+## Équipe
+
+Chaari Mohamed Abderrahmen, Mzid Rayen, Louhichi Anas et Guidara Anis.
+
 Les preuves en texte se trouvent sous `evidence/`. Les captures de Docker Desktop et du terminal doivent être prises sur le poste qui exécute Docker Desktop; elles ne sont pas remplacées par des images synthétiques.
 
 ## Architecture actuelle
