@@ -3,7 +3,7 @@
 **Projet :** Cloudifier une PME e-business avec une architecture microservices<br/>
 **Contexte :** PME tunisienne de vente en ligne de produits artisanaux<br/>
 **Formation :** 3e année E-business - Cloud Computing<br/>
-**Version :** 1.0 - 20 novembre 2026<br/>
+**Version :** 1.1 - 29 novembre 2026<br/>
 **Équipe :** Chaari Mohamed Abderrahmen, Mzid Rayen, Louhichi Anas et Guidara Anis<br/>
 **Dépôt GitHub :** [https://github.com/abderahmenchaari2016-bit/mini-projet-cloud](https://github.com/abderahmenchaari2016-bit/mini-projet-cloud)
 
@@ -13,7 +13,7 @@ Le site actuel dépend d'un serveur physique unique, d'une base MySQL locale et 
 
 La recommandation est une migration progressive vers un **cloud public**, avec une application conteneurisée et des services managés. Le premier palier de production peut utiliser un service de conteneurs managé, une base relationnelle managée, une file de messages pour les événements asynchrones, un stockage objet, la gestion centralisée des secrets et des journaux, des sauvegardes testées et un point d'entrée HTTPS protégé. Cette recommandation privilégie la réduction de l'exploitation courante et l'élasticité, sous réserve de contrôler les coûts et de vérifier les exigences de localisation des données.
 
-Le prototype livré est local : une API catalogue, une API commandes et une API notifications, chacune avec son propre Dockerfile, son API REST et son volume SQLite. Docker Compose relie les services sur un réseau privé. Le parcours de commande exerce la communication catalogue → commandes → notifications. Ce prototype démontre les concepts; il n'est pas un déploiement de production.
+Le prototype livré est local : une API catalogue, une API commandes et une API notifications, chacune avec son propre Dockerfile et son API REST. Le bonus PostgreSQL ajoute une base conteneurisée, avec un schéma par service et un volume persistant. Docker Compose relie les services sur un réseau privé. Le parcours de commande exerce la communication catalogue → commandes → notifications. Ce prototype démontre les concepts; il n'est pas un déploiement de production.
 
 ## 1. Diagnostic et besoins
 
@@ -88,23 +88,33 @@ Le stockage des médias et les analyses clients sont séparés du chemin de comm
 
 | Service | API principale | Données | Conteneur |
 | --- | --- | --- | --- |
-| Catalogue | `GET /products`, `GET /products/{id}`, `POST /products` | SQLite dans `catalog_data` | Dockerfile dédié, port local 8001 |
-| Commandes | `POST /orders`, `GET /orders` | SQLite dans `orders_data` | Dockerfile dédié, port local 8002 |
-| Notifications | `POST /notify`, `GET /notifications` | SQLite dans `notifications_data` | Dockerfile dédié, port local 8003 |
+| Catalogue | `GET /products`, `GET /products/{id}`, `POST /products` | Schéma PostgreSQL `catalog` | Dockerfile dédié, port local 8001 |
+| Commandes | `POST /orders`, `GET /orders` | Schéma PostgreSQL `orders` | Dockerfile dédié, port local 8002 |
+| Notifications | `POST /notify`, `GET /notifications` | Schéma PostgreSQL `notifications` | Dockerfile dédié, port local 8003 |
 
-Le fichier `docker-compose.yml` crée le réseau `cloud-network`, relie commandes au catalogue et aux notifications, configure les URL internes, les volumes nommés et les contrôles de santé. Les services s'exécutent en utilisateur non privilégié dans leurs images. Le total de commande est calculé avec le type Decimal.
+Le fichier `docker-compose.yml` crée le réseau `cloud-network`, relie les services à PostgreSQL et les commandes au catalogue et aux notifications, configure les variables d'environnement, un volume nommé persistant et les contrôles de santé avec dépendances ordonnées. PostgreSQL n'expose pas son port sur l'hôte. Les services s'exécutent en utilisateur non privilégié dans leurs images. Le total de commande est calculé avec le type Decimal.
 
 Le contrôle de bout en bout vérifie la santé des trois APIs, lit le catalogue, crée une commande et confirme la réception d'un événement de notification. Il est disponible dans `scripts/smoke_test.py`; le workflow GitHub Actions est configuré pour le lancer à chaque push sur `main` et pour les pull requests. Les captures d'écran exigées par le cours doivent être prises sur l'ordinateur où Docker Desktop est ouvert; des sorties texte de vérification ne sont pas présentées comme des captures d'écran.
+
+### Activités bonus intégrées
+
+| Bonus | Réalisation |
+| --- | --- |
+| 1. Base de données | PostgreSQL 16 s'exécute dans Docker. Les données catalogue, commandes et notifications occupent des schémas distincts, persistés dans `postgres_data`. |
+| 2. Docker Compose avancé | Réseau `cloud-network`, variables d'environnement configurables via `.env.example`, volume PostgreSQL persistant, contrôle de santé et démarrage conditionnel des APIs. |
+| 3. CI/CD | GitHub Actions construit les images Compose, démarre les services en attendant leur état sain, exécute `scripts/smoke_test.py`, puis arrête l'environnement. |
+
+Les valeurs de connexion par défaut servent à la démonstration locale seulement. Le fichier `.env` est ignoré par Git; `.env.example` documente les variables nécessaires sans stocker de secret personnel.
 
 ## 6. Sécurité, exploitation et feuille de route
 
 1. **Avant la production :** remplacer les données de démonstration, ajouter authentification/autorisation, validation stricte, limitation de débit et gestion du consentement; stocker les secrets hors du dépôt; imposer HTTPS; définir les rôles et accès par service.
-2. **Données :** migrer les fichiers SQLite de démonstration vers PostgreSQL managé, chiffrer les sauvegardes, définir la rétention, vérifier une restauration et documenter RPO/RTO. Appliquer les règles de conservation et de suppression des données personnelles.
+2. **Données :** remplacer le conteneur PostgreSQL local par PostgreSQL managé (DBaaS), chiffrer les sauvegardes, définir la rétention, vérifier une restauration et documenter RPO/RTO. Appliquer les règles de conservation et de suppression des données personnelles.
 3. **Fiabilité :** mettre les notifications dans une file avec reprises et file d'échec; rendre les commandes idempotentes; tester les pannes de dépendances; surveiller erreurs, latence, saturation et coûts.
 4. **Mise en service progressive :** environnement de test, migration pilote, comparaison des résultats, bascule avec retour arrière, puis arrêt de l'ancien serveur après validation métier.
 5. **Coûts :** établir un budget par environnement, alertes budgétaires et revue périodique; limiter les ressources non utilisées et choisir la redondance selon les objectifs de disponibilité.
 
-Les notifications du prototype sont **simulées** et ne déclenchent aucun e-mail réel. Le prototype ne gère pas encore l'authentification, le paiement, le stock ou une base DBaaS. Aucune mise en production ni déploiement AWS n'a été effectué.
+Les notifications du prototype sont **simulées** et ne déclenchent aucun e-mail réel. PostgreSQL est exécuté dans Docker pour la démonstration; aucun DBaaS managé n'est provisionné. Le prototype ne gère pas encore l'authentification, le paiement ou le stock. Aucune mise en production ni déploiement AWS n'a été effectué.
 
 ## Références
 

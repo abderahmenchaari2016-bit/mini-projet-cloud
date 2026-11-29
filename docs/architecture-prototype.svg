@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
   <title id="title">Architecture du prototype microservices</title>
-  <desc id="desc">Un client REST accède au catalogue, aux commandes et aux notifications. Le service commandes appelle le catalogue puis les notifications. Chaque service utilise son propre volume SQLite.</desc>
+  <desc id="desc">Un client REST accède au catalogue, aux commandes et aux notifications. Le service commandes appelle le catalogue puis les notifications. Les trois services utilisent chacun un schéma PostgreSQL distinct dans un volume persistant.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2878c8"/></marker>
     <style>
@@ -20,7 +20,7 @@
   </defs>
   <rect width="1200" height="690" fill="#f8fafc"/>
   <text x="50" y="58" class="title">Prototype Cloud - boutique artisanale</text>
-  <text x="50" y="88" class="sub">Trois API REST Docker Compose, réseau privé et persistance séparée par service</text>
+  <text x="50" y="88" class="sub">Trois API REST Docker Compose, réseau privé et schémas PostgreSQL séparés</text>
   <rect x="500" y="94" width="200" height="28" class="box"/>
   <text x="600" y="113" class="detail" text-anchor="middle">Client REST / navigateur</text>
   <rect x="42" y="128" width="1116" height="510" class="network"/>
@@ -51,20 +51,13 @@
   <path d="M725 345 C795 400, 845 400, 915 345" class="arrow"/>
   <text x="820" y="430" class="small" text-anchor="middle">POST /notify</text>
 
-  <rect x="83" y="485" width="195" height="88" class="box volume"/>
-  <text x="180" y="520" class="label" text-anchor="middle">catalog_data</text>
-  <text x="180" y="546" class="detail" text-anchor="middle">SQLite persistant</text>
-  <path d="M180 410 L180 485" class="arrow"/>
-
-  <rect x="513" y="485" width="195" height="88" class="box volume"/>
-  <text x="610" y="520" class="label" text-anchor="middle">orders_data</text>
-  <text x="610" y="546" class="detail" text-anchor="middle">SQLite persistant</text>
+  <rect x="385" y="485" width="450" height="92" class="box volume"/>
+  <text x="610" y="516" class="label" text-anchor="middle">PostgreSQL : db</text>
+  <text x="610" y="540" class="detail" text-anchor="middle">Schémas : catalog · orders · notifications</text>
+  <text x="610" y="561" class="small" text-anchor="middle">Volume persistant : postgres_data</text>
+  <path d="M180 410 C180 465, 345 465, 430 485" class="arrow"/>
   <path d="M610 395 L610 485" class="arrow"/>
-
-  <rect x="923" y="485" width="195" height="88" class="box volume"/>
-  <text x="1020" y="520" class="label" text-anchor="middle">notifications_data</text>
-  <text x="1020" y="546" class="detail" text-anchor="middle">SQLite persistant</text>
-  <path d="M1020 410 L1020 485" class="arrow"/>
+  <path d="M1020 410 C1020 465, 875 465, 790 485" class="arrow"/>
 
   <rect x="461" y="595" width="298" height="32" rx="16" fill="#e7f5ed" stroke="#8db99a"/>
   <text x="610" y="617" class="small" text-anchor="middle">Client REST : localhost:8001 / 8002 / 8003</text>

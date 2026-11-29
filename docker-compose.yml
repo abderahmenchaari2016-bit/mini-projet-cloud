@@ -1,15 +1,42 @@
+x-database-environment: &database-environment
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_NAME: ${POSTGRES_DB:-cloud_demo}
+  DB_USER: ${POSTGRES_USER:-cloud_app}
+  DB_PASSWORD: ${POSTGRES_PASSWORD:-cloud_dev_only}
+
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cloud_demo}
+      POSTGRES_USER: ${POSTGRES_USER:-cloud_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cloud_dev_only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - cloud-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   catalog:
     build:
       context: ./services/catalog
     environment:
-      DATABASE_PATH: /data/catalog.sqlite
+      <<: *database-environment
+      DB_SCHEMA: catalog
     ports:
       - "8001:8001"
-    volumes:
-      - catalog_data:/data
     networks:
       - cloud-network
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test:
         - CMD
@@ -25,13 +52,15 @@ services:
     build:
       context: ./services/notifications
     environment:
-      DATABASE_PATH: /data/notifications.sqlite
+      <<: *database-environment
+      DB_SCHEMA: notifications
     ports:
       - "8003:8003"
-    volumes:
-      - notifications_data:/data
     networks:
       - cloud-network
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test:
         - CMD
@@ -47,16 +76,17 @@ services:
     build:
       context: ./services/orders
     environment:
-      DATABASE_PATH: /data/orders.sqlite
+      <<: *database-environment
+      DB_SCHEMA: orders
       CATALOG_SERVICE_URL: http://catalog:8001
       NOTIFICATIONS_SERVICE_URL: http://notifications:8003
     ports:
       - "8002:8002"
-    volumes:
-      - orders_data:/data
     networks:
       - cloud-network
     depends_on:
+      db:
+        condition: service_healthy
       catalog:
         condition: service_healthy
       notifications:
@@ -77,6 +107,4 @@ networks:
     driver: bridge
 
 volumes:
-  catalog_data:
-  orders_data:
-  notifications_data:
+  postgres_data:

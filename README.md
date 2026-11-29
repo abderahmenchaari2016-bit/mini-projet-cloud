@@ -1,12 +1,15 @@
 # Prototype cloud pour une boutique artisanale
 
-Ce dépôt conserve une petite API Flask autonome pour la partie 3 du sujet et ajoute un prototype microservices pour la partie 4. Le prototype utilise trois services REST indépendants : catalogue, commandes et notifications.
+Ce dépôt conserve une petite API Flask autonome pour la partie 3 du sujet et ajoute un prototype microservices pour la partie 4. Le prototype utilise trois services REST indépendants : catalogue, commandes et notifications, avec PostgreSQL pour leur persistance.
 
 ## Livrables du mini-projet
 
 - Rapport de recommandation stratégique et technique : [PDF](output/pdf/rapport-recommandation-cloud.pdf), source de travail [Markdown](docs/rapport_cloud.md).
+- Régénérer le PDF après modification du rapport : `python scripts/build_report_pdf.py` (dépendance : `pip install -r requirements-report.txt`).
 - Schéma de l'architecture réellement déployée : [SVG](docs/architecture-prototype.svg).
 - Démonstration de bout en bout : `python scripts/smoke_test.py`.
+- PostgreSQL conteneurisé, avec un schéma séparé par microservice et un volume persistant.
+- Compose avancé : variables d'environnement, réseau privé personnalisé et contrôles de santé.
 - Déroulé de soutenance de six minutes : [script](docs/demo-script.md).
 - CI GitHub Actions : construit les images et teste le parcours catalogue, commande et notification sur chaque push et pull request.
 
@@ -18,19 +21,19 @@ Chaari Mohamed Abderrahmen, Mzid Rayen, Louhichi Anas et Guidara Anis.
 
 [https://github.com/abderahmenchaari2016-bit/mini-projet-cloud](https://github.com/abderahmenchaari2016-bit/mini-projet-cloud)
 
-Les preuves texte et les captures fournies se trouvent sous `evidence/`. Le dossier `evidence/screenshots/` contient Docker Desktop, hello-world, le build Compose, l'état sain des trois services et le dépôt public. La capture `02-docker-desktop-containers-stopped.png` montre le groupe de conteneurs arrêté; `05-compose-ps-healthy.png` montre le démarrage sain. La capture d'une réponse API dans le navigateur reste à ajouter si elle est demandée.
+Les preuves texte et les captures fournies se trouvent sous `evidence/`. Les captures actuelles ont été réalisées avant l'ajout de PostgreSQL; reprendre une capture Docker Desktop et un `docker compose ps` après le prochain démarrage afin de montrer la base et les trois APIs ensemble. La capture d'une réponse API dans le navigateur reste à ajouter si elle est demandée.
 
 ## Architecture actuelle
 
 | Service | Port local | Responsabilité | Persistance |
 | --- | ---: | --- | --- |
-| Catalogue | 8001 | Lister, rechercher, consulter et ajouter des produits | Volume SQLite catalog_data |
-| Commandes | 8002 | Créer et consulter les commandes | Volume SQLite orders_data |
-| Notifications | 8003 | Enregistrer les événements de notification | Volume SQLite notifications_data |
+| Catalogue | 8001 | Lister, rechercher, consulter et ajouter des produits | Schéma PostgreSQL `catalog` |
+| Commandes | 8002 | Créer et consulter les commandes | Schéma PostgreSQL `orders` |
+| Notifications | 8003 | Enregistrer les événements de notification | Schéma PostgreSQL `notifications` |
 
-Les conteneurs communiquent sur le réseau Docker cloud-network. Lorsqu'une commande est créée, le service commandes vérifie le produit auprès du catalogue, enregistre la commande, puis transmet un événement au service notifications. Ce dernier conserve l'événement pour la démonstration ; il n'envoie pas encore de véritable e-mail.
+Les conteneurs communiquent sur le réseau Docker `cloud-network`. PostgreSQL est persisté dans le volume `postgres_data` et n'expose pas son port à l'hôte. Chaque microservice utilise un schéma distinct de cette base. Lorsqu'une commande est créée, le service commandes vérifie le produit auprès du catalogue, enregistre la commande, puis transmet un événement au service notifications. Ce dernier conserve l'événement pour la démonstration ; il n'envoie pas encore de véritable e-mail.
 
-Chaque service possède son propre code, son Dockerfile et sa base SQLite. Les volumes Docker conservent les données quand les conteneurs sont arrêtés.
+Chaque service possède son propre code, son Dockerfile et son schéma PostgreSQL. Le volume Docker conserve les données quand les conteneurs sont arrêtés. La configuration locale peut être personnalisée dans un fichier `.env` copié depuis `.env.example`; les valeurs par défaut sont réservées à la démonstration locale.
 
 ## Schéma d'architecture
 
@@ -42,13 +45,11 @@ flowchart LR
         catalog[Catalogue API :8001]
         orders[Commandes API :8002]
         notifications[Notifications API :8003]
-        catalog_db[(Volume catalog_data)]
-        orders_db[(Volume orders_data)]
-        notifications_db[(Volume notifications_data)]
+        db[(PostgreSQL - volume postgres_data)]
 
-        catalog --> catalog_db
-        orders --> orders_db
-        notifications --> notifications_db
+        catalog -->|schema catalog| db
+        orders -->|schema orders| db
+        notifications -->|schema notifications| db
         orders -->|GET product| catalog
         orders -->|POST notification event| notifications
     end
@@ -60,10 +61,12 @@ flowchart LR
 
 ## Démarrer les microservices
 
-Dans un terminal Ubuntu/WSL ouvert à la racine du projet :
+Dans un terminal ouvert à la racine du projet :
 
     docker compose up --build -d
     docker compose ps
+
+Compose démarre PostgreSQL, attend son contrôle de santé, puis lance les trois APIs. Pour personnaliser les identifiants de démonstration, exécuter `Copy-Item .env.example .env` dans PowerShell, modifier les valeurs, puis démarrer Compose.
 
 Les services sont accessibles sur http://localhost:8001, http://localhost:8002 et http://localhost:8003.
 
@@ -166,5 +169,5 @@ Puis ouvrir http://localhost:8000/ ou http://localhost:8000/products.
 
 - Les notifications sont enregistrées mais aucun e-mail n'est envoyé.
 - L'API ne gère pas encore l'authentification, le paiement ni le stock.
-- Les bases SQLite par service conviennent à la démonstration locale ; une base managée pourra être comparée dans le rapport d'architecture.
+- PostgreSQL en conteneur convient à la démonstration locale ; un DBaaS avec sauvegardes gérées pourra être utilisé en production.
 - Le prototype n'est pas destiné à être exposé directement sur Internet.

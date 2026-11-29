@@ -1,6 +1,6 @@
 # Preuves de vérification
 
-Les fichiers texte et JSON de ce dossier ont été produits par les commandes Docker et les réponses HTTP réelles du prototype le 20 novembre 2026.
+Les fichiers texte et JSON de ce dossier ont été produits par les commandes Docker et les réponses HTTP réelles du prototype le 20 novembre 2026, avant l'ajout de PostgreSQL. Ils documentent l'état antérieur et ne prouvent pas le déploiement PostgreSQL actuel.
 
 - `hello-world.txt` : sortie de l'image officielle `hello-world`.
 - `docker-ps.txt` et `docker-compose-ps.txt` : état réel des conteneurs au moment du contrôle.
@@ -10,7 +10,7 @@ Les fichiers texte et JSON de ce dossier ont été produits par les commandes Do
 
 ## Captures d'écran
 
-Le sous-dossier `screenshots/` contient les images fournies pour la remise :
+Le sous-dossier `screenshots/` contient les images fournies pour la remise. Elles datent d'avant l'ajout de PostgreSQL; reprendre Docker Desktop et `docker compose ps` après le prochain démarrage afin de montrer la base et les trois APIs ensemble :
 
 - `01-docker-images.png` : images des trois services et hello-world dans Docker Desktop.
 - `02-docker-desktop-containers-stopped.png` : groupe du projet présent, mais arrêté au moment de cette capture.
