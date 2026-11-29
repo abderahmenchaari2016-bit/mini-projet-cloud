@@ -4,7 +4,8 @@
 **Contexte :** PME tunisienne de vente en ligne de produits artisanaux<br/>
 **Formation :** 3e année E-business - Cloud Computing<br/>
 **Version :** 1.0 - 20 novembre 2026<br/>
-**Équipe :** Chaari Mohamed Abderrahmen, Mzid Rayen, Louhichi Anas et Guidara Anis
+**Équipe :** Chaari Mohamed Abderrahmen, Mzid Rayen, Louhichi Anas et Guidara Anis<br/>
+**Dépôt GitHub :** [https://github.com/abderahmenchaari2016-bit/mini-projet-cloud](https://github.com/abderahmenchaari2016-bit/mini-projet-cloud)
 
 ## Synthèse décisionnelle
 
