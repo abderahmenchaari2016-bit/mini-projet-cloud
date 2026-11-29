@@ -8,4 +8,15 @@ Les fichiers texte et JSON de ce dossier ont été produits par les commandes Do
 - `smoke-test.txt` : résultat lisible des contrôles de santé, de création de commande et de communication inter-services.
 - `demo-results.json` : réponses JSON obtenues auprès des services pendant le même parcours.
 
-Les captures d'écran de Docker Desktop, du terminal, de l'application et de l'événement associé doivent être prises sur le poste de présentation. Aucune image synthétique n'est présentée comme capture d'écran.
+## Captures d'écran
+
+Le sous-dossier `screenshots/` contient les images fournies pour la remise :
+
+- `01-docker-images.png` : images des trois services et hello-world dans Docker Desktop.
+- `02-docker-desktop-containers-stopped.png` : groupe du projet présent, mais arrêté au moment de cette capture.
+- `03-hello-world.png` : exécution réussie de hello-world.
+- `04-compose-build.png` : build des trois images Compose.
+- `05-compose-ps-healthy.png` : les trois services en état healthy.
+- `06-github-repository-public.png` : dépôt GitHub public.
+
+Le parcours applicatif et l'événement inter-services sont également documentés par `smoke-test.txt` et `demo-results.json`. La capture d'une réponse API dans le navigateur peut être ajoutée séparément si elle est exigée.

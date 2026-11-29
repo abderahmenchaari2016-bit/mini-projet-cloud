@@ -18,7 +18,7 @@ Chaari Mohamed Abderrahmen, Mzid Rayen, Louhichi Anas et Guidara Anis.
 
 [https://github.com/abderahmenchaari2016-bit/mini-projet-cloud](https://github.com/abderahmenchaari2016-bit/mini-projet-cloud)
 
-Les preuves en texte se trouvent sous `evidence/`. Les captures de Docker Desktop et du terminal doivent être prises sur le poste qui exécute Docker Desktop; elles ne sont pas remplacées par des images synthétiques.
+Les preuves texte et les captures fournies se trouvent sous `evidence/`. Le dossier `evidence/screenshots/` contient Docker Desktop, hello-world, le build Compose, l'état sain des trois services et le dépôt public. La capture `02-docker-desktop-containers-stopped.png` montre le groupe de conteneurs arrêté; `05-compose-ps-healthy.png` montre le démarrage sain. La capture d'une réponse API dans le navigateur reste à ajouter si elle est demandée.
 
 ## Architecture actuelle
 
